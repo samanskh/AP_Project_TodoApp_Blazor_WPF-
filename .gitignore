@@ -545,3 +545,5 @@ FodyWeavers.xsd
 
 # Built Visual Studio Code Extensions
 *.vsix
+# Local Entity Framework CLI installation
+/Phase2/Server/Wokshop_Filter/WebApplication1/.tools/

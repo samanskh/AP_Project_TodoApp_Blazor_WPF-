@@ -28,5 +28,3 @@ GO
 SELECT * FROM TodoLists;
 
 SELECT * FROM TodoTasks;
-
-DROP DATABASE IF EXISTS [TodoAppNew3];

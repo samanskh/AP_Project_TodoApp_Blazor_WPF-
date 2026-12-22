@@ -1,4 +1,3 @@
-﻿using AutoMapper;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
@@ -15,19 +14,17 @@ namespace WebApplication1.Controllers
     public class TodoTasksController : ControllerBase
     {
         private readonly ApplicationDbContext _db;
-        private readonly IMapper _mapper;
 
-        public TodoTasksController(ApplicationDbContext db, IMapper mapper)
+        public TodoTasksController(ApplicationDbContext db)
         {
             _db = db;
-            _mapper = mapper;
         }
 
         [HttpGet("tasks")]
         public async Task<ActionResult<IEnumerable<GetTaskDto>>> GetTodoTasks()
         {
             var todotasks = await _db.TodoTasks.ToListAsync();
-            return Ok(_mapper.Map<List<GetTaskDto>>(todotasks));
+            return Ok(todotasks.Select(ToTaskDto));
         }
 
         [HttpGet("tasks/{id:int}")]
@@ -38,13 +35,20 @@ namespace WebApplication1.Controllers
             {
                 return NotFound();
             }
-            return Ok(_mapper.Map<GetTaskDto>(todotask));
+            return Ok(ToTaskDto(todotask));
         }
 
         [HttpPost("tasks")]
         public async Task<ActionResult<TodoTask>> CreateTodoTask([FromBody] CreateTaskDto todotaskDto)
         {
-            var todotask = _mapper.Map<TodoTask>(todotaskDto);
+            var todotask = new TodoTask
+            {
+                Name = todotaskDto.Name,
+                IsStarred = todotaskDto.IsStarred,
+                IsCompleted = todotaskDto.IsCompleted,
+                ListId = todotaskDto.ListId,
+                DueDate = todotaskDto.DueDate
+            };
             await _db.TodoTasks.AddAsync(todotask);
             await _db.SaveChangesAsync();
             return CreatedAtAction(nameof(GetTodoTask), new { id = todotask.Id }, todotask);
@@ -58,7 +62,11 @@ namespace WebApplication1.Controllers
             {
                 return NotFound();
             }
-            _mapper.Map(todotaskDto, todotask);
+            todotask.Name = todotaskDto.Name;
+            todotask.IsStarred = todotaskDto.IsStarred;
+            todotask.IsCompleted = todotaskDto.IsCompleted;
+            todotask.ListId = todotaskDto.ListId;
+            todotask.DueDate = todotaskDto.DueDate;
             _db.TodoTasks.Update(todotask);
             await _db.SaveChangesAsync();
             return Ok(todotask);
@@ -101,7 +109,7 @@ namespace WebApplication1.Controllers
             await _db.SaveChangesAsync();
             return CreatedAtAction(nameof(GetTodoList), new { id = todolist.Id }, todolist);
         }
-        
+
         [HttpPut("todoLists/{id:int}")]
         public async Task<ActionResult<TodoList>> UpdateTodoList(int id, [FromBody] TodoList todotaskDto)
         {
@@ -130,24 +138,37 @@ namespace WebApplication1.Controllers
         }
 
         [HttpGet("filterListId/{id:int}")]
-        public async Task<ActionResult<IEnumerable<TodoTask>>> FilterList(int? id)
+        public async Task<ActionResult<IEnumerable<TodoTask>>> FilterList(int id)
         {
-            var todotasks = await _db.TodoTasks.Where(b => b.Id == id).ToListAsync();
-            return Ok(_mapper.Map<List<TodoTask>>(todotasks));
+            var todotasks = await _db.TodoTasks.Where(b => b.ListId == id).ToListAsync();
+            return Ok(todotasks);
         }
 
         [HttpGet("filterNotCompleted")]
         public async Task<ActionResult<IEnumerable<TodoTask>>> FilterNotCompleted()
         {
             var todotasks = await _db.TodoTasks.Where(b => !b.IsCompleted).ToListAsync();
-            return Ok(_mapper.Map<List<TodoTask>>(todotasks));
+            return Ok(todotasks);
         }
 
         [HttpGet("filterIsStarred")]
         public async Task<ActionResult<IEnumerable<TodoTask>>> FilterIsStarred()
         {
             var todotasks = await _db.TodoTasks.Where(b => b.IsStarred).ToListAsync();
-            return Ok(_mapper.Map<List<TodoTask>>(todotasks));
+            return Ok(todotasks);
+        }
+
+        private static GetTaskDto ToTaskDto(TodoTask task)
+        {
+            return new GetTaskDto
+            {
+                Id = task.Id,
+                Name = task.Name,
+                IsStarred = task.IsStarred,
+                IsCompleted = task.IsCompleted,
+                ListId = task.ListId,
+                DueDate = task.DueDate
+            };
         }
     }
 }

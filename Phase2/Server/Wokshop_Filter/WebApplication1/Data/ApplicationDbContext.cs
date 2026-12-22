@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using WebApplication1.Model;
 
 namespace WebApplication1.Data
@@ -18,12 +18,5 @@ namespace WebApplication1.Data
             base.OnModelCreating(modelBuilder);
         }
 
-        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-        {
-            if (!optionsBuilder.IsConfigured)
-            {
-                optionsBuilder.UseSqlServer(@"Data Source=DESKTOP-LS91BRM\SQLEXPRESS;Initial Catalog=TodoAppNew4;Integrated Security=True;Encrypt=True;Trust Server Certificate=True");
-            }
-        }
     }
 }
